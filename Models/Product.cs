@@ -23,14 +23,26 @@ namespace Ecommerce.Models
         [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; }
 
+        [Required(ErrorMessage = "El Costo es obligatorio")]
+        [Range(0, double.MaxValue)]
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal CostPrice { get; set; }
+
         public string? ImgUrl { get; set; }
         public string? ImgUrlLocal { get; set; }
 
         [Required]
         public string SKU { get; set; } = string.Empty;
 
+        public string Brand { get; set; } = string.Empty;
+
         [Range(0, int.MaxValue)]
         public int Stock { get; set; }
+
+        [Range(0, int.MaxValue)]
+        public int MinimumStock { get; set; }
+
+        public bool IsActive { get; set; } = true;
 
         public DateTime CreationDate { get; set; } = DateTime.Now;
         public DateTime? UpdateDate { get; set; } = null;

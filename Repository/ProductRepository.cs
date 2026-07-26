@@ -5,29 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ecommerce.Repository;
 
-public class ProductRepository: IProductRepository
+public class ProductRepository : IProductRepository
 {
     private readonly ApplicationDbContext _db;
 
     public ProductRepository(ApplicationDbContext db)
     {
         _db = db;
-    }
-
-    public bool BuyProduct(string name, int quantity)
-    {
-        if(string.IsNullOrWhiteSpace(name) || quantity <= 0)
-        {
-            return false;
-        }
-        var product = _db.Products.FirstOrDefault(p => p.Name.ToLower().Trim() == name.ToLower().Trim());
-        if(product == null || product.Stock < quantity)
-        {
-            return false;
-        }
-        product.Stock -= quantity;
-        _db.Products.Update(product);
-        return Save();
     }
 
     public bool CreateProduct(Product product)
@@ -68,7 +52,7 @@ public class ProductRepository: IProductRepository
 
     public ICollection<Product> GetProductsForCategory(int categoryId)
     {
-        if(categoryId <= 0)
+        if (categoryId <= 0)
         {
             return new List<Product>();
         }
@@ -78,7 +62,14 @@ public class ProductRepository: IProductRepository
     public ICollection<Product> GetProductsInPages(int pageNumber, int pageSize)
     {
         return _db.Products.OrderBy(p => p.ProductId)
-        .Skip((pageNumber -1)*pageSize).Take(pageSize).ToList();
+        .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+    }
+
+    public ICollection<Product> GetProductsWithLowStock()
+    {
+        return _db.Products
+        .Where(p => p.Stock <= p.MinimumStock)
+        .ToList();
     }
 
     public int GetTotalProducts()
@@ -88,16 +79,16 @@ public class ProductRepository: IProductRepository
 
     public bool ProductExists(int id)
     {
-        if(id <= 0)
+        if (id <= 0)
         {
             return false;
         }
-        return _db.Products.Any(p => p.ProductId == id );
+        return _db.Products.Any(p => p.ProductId == id);
     }
 
     public bool ProductExists(string name)
     {
-        if(string.IsNullOrWhiteSpace(name))
+        if (string.IsNullOrWhiteSpace(name))
         {
             return false;
         }
@@ -123,14 +114,26 @@ public class ProductRepository: IProductRepository
         return query.OrderBy(p => p.Name).ToList();
     }
 
-    public bool UpadateProduct(Product product)
+    public bool UpdateProduct(Product product)
     {
-        if(product == null)
+        if (product == null)
         {
             return false;
         }
         product.UpdateDate = DateTime.Now;
         _db.Products.Update(product);
         return Save();
+        // return true;
+    }
+    
+    public bool UpdateProductForService(Product product)
+    {
+        if (product == null)
+        {
+            return false;
+        }
+        product.UpdateDate = DateTime.Now;
+        _db.Products.Update(product);
+        return true;
     }
 }

@@ -11,11 +11,12 @@ public interface IProductRepository
     ICollection<Product> GetProductsForCategory(int categoryId);
     ICollection<Product> SearchProducts(string searchTerm);
     Product? GetProduct(int id);
-    bool BuyProduct(string name, int quantity);
+    ICollection<Product> GetProductsWithLowStock();
     bool ProductExists(int id);
     bool ProductExists(string name);
     bool CreateProduct(Product product);
-    bool UpadateProduct(Product product);
+    bool UpdateProduct(Product product);
+    bool UpdateProductForService(Product product);
     bool DeleteProduct(Product product);
     bool Save();
 }

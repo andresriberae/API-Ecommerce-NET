@@ -2,6 +2,8 @@ using AutoMapper;
 using Ecommerce.Mapping;
 using Ecommerce.Repository;
 using Ecommerce.Repository.IRepository;
+using Ecommerce.Services;
+using Ecommerce.Services.IService;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,10 +20,13 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlSer
 
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddAutoMapper(cfg =>
 {
     cfg.AddProfile<CategoryProfile>();
     cfg.AddProfile<ProductProfile>();
+    cfg.AddProfile<OrderProfile>();
 });
 // --- SECCION DE SERVICIOS ----
 builder.Services.AddControllers();

@@ -32,6 +32,18 @@ namespace ApiEcommerce.Controllers
             var productsDto = _mapper.Map<List<ProductDto>>(products);
             return Ok(productsDto);
         }
+        
+        
+
+        [HttpGet("low-stock")]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public IActionResult GetProductsLowStock()
+        {
+            var products = _productRepository.GetProductsWithLowStock();
+            var productsDto = _mapper.Map<List<ProductDto>>(products);
+            return Ok(productsDto);
+        }
 
         // Obtains a Product
         [HttpGet("{productId:int}", Name ="GetProduct")]
@@ -159,31 +171,31 @@ namespace ApiEcommerce.Controllers
         }
         
         // make a purchase of a product
-        [HttpPatch("buyProduct/{name}/{quantity:int}", Name ="BuyProduct")]
-        [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        public IActionResult BuyProduct(string name, int quantity)
-        {
-            if (string.IsNullOrWhiteSpace(name) || quantity <= 0)
-            {
-                return BadRequest("El nombre del producto o la cantidad no son validas");
-            }
-            var foundProduct = _productRepository.ProductExists(name);
-            if (!foundProduct)
-            {
-                return BadRequest($"El nombre del producto con el nombre '{name}' no existe");
-            }
-            if (!_productRepository.BuyProduct(name, quantity))
-            {
-                ModelState.AddModelError("CustomError", $"No se pudo comprar el producto '{name}' o la cantidad solicitada es mayor al stock disponible");
-                return BadRequest(ModelState);
-            }
-            // Se compro 1 unidades del producto '{name}'
-            var units = quantity == 1 ? "unidad": "unidades";
-            return Ok($"Se compro {quantity} {units} del producto '{name}'");            
-        }
+        // [HttpPatch("buyProduct/{name}/{quantity:int}", Name ="BuyProduct")]
+        // [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        // [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        // [ProducesResponseType(StatusCodes.Status404NotFound)]
+        // [ProducesResponseType(StatusCodes.Status200OK)]
+        // public IActionResult BuyProduct(string name, int quantity)
+        // {
+        //     if (string.IsNullOrWhiteSpace(name) || quantity <= 0)
+        //     {
+        //         return BadRequest("El nombre del producto o la cantidad no son validas");
+        //     }
+        //     var foundProduct = _productRepository.ProductExists(name);
+        //     if (!foundProduct)
+        //     {
+        //         return BadRequest($"El nombre del producto con el nombre '{name}' no existe");
+        //     }
+        //     if (!_productRepository.BuyProduct(name, quantity))
+        //     {
+        //         ModelState.AddModelError("CustomError", $"No se pudo comprar el producto '{name}' o la cantidad solicitada es mayor al stock disponible");
+        //         return BadRequest(ModelState);
+        //     }
+        //     // Se compro 1 unidades del producto '{name}'
+        //     var units = quantity == 1 ? "unidad": "unidades";
+        //     return Ok($"Se compro {quantity} {units} del producto '{name}'");            
+        // }
 
         // Update a product
         [HttpPut("{productId:int}", Name = "UpdateProduct")]
@@ -217,7 +229,7 @@ namespace ApiEcommerce.Controllers
             {
                 product.ImgUrl = "https://placehold.co/300x300";
             }
-            if (!_productRepository.UpadateProduct(product))  
+            if (!_productRepository.UpdateProduct(product))  
             {
                 ModelState.AddModelError("CustomError", $"Algo salio mal al actualizar el registro {product.Name}");
                 return StatusCode(500, ModelState);
