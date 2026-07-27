@@ -1,7 +1,8 @@
 using Ecommerce.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
     //El constructor recibe las configuraciones (como la conexion)
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) :
@@ -14,4 +15,5 @@ public class ApplicationDbContext : DbContext
     public DbSet<Product> Products { get; set; }
     public DbSet<Order> Orders { get; set; }
     public DbSet<OrderDetail> OrderDetails { get; set; }
+    public DbSet<ApplicationUser> ApplicationUsers { get; set; }
 }

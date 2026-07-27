@@ -37,7 +37,12 @@ public class OrderRepository : IOrderRepository
 
     public ICollection<Order> GetOrderByUser(string userId)
     {
-        return _db.Orders.Where(o => o.UserId == userId).ToList();
+         return _db.Orders
+            .Include(o => o.Details)
+            .ThenInclude(d => d.Product)
+            .Where(o => o.UserId == userId)
+            .OrderByDescending(o => o.OrderDate)
+            .ToList();
     }
 
     public bool OrderExists(int orderId)

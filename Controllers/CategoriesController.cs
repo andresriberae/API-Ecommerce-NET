@@ -2,11 +2,13 @@
 using AutoMapper;
 using Ecommerce.Models.Dtos;
 using Ecommerce.Repository.IRepository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ecommerce.Controllers
 {
+    [Authorize(Roles = "ADMIN")]
     [ApiController]
     [Route("api/[controller]")]
     public class CategoriesController : Controller
@@ -21,6 +23,7 @@ namespace Ecommerce.Controllers
         }
 
         //Obtain Categories
+        [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status403Forbidden)] // El usuario no esta autorizado a acceder a este recurso
         [ProducesResponseType(StatusCodes.Status200OK)] // si se pudo devolver la lista
@@ -28,14 +31,15 @@ namespace Ecommerce.Controllers
         {
             var categories = _categoryRepository.GetCategories();
             var categoriesDto = new List<CategoryDto>();
-            foreach(var category in categories)
+            foreach (var category in categories)
             {
                 categoriesDto.Add(_mapper.Map<CategoryDto>(category));
             }
             return Ok(categoriesDto);
         }
 
-        [HttpGet("{id:int}", Name ="GetCategory")]
+        [AllowAnonymous]
+        [HttpGet("{id:int}", Name = "GetCategory")]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -72,16 +76,16 @@ namespace Ecommerce.Controllers
                 return BadRequest(ModelState);
             }
             var category = _mapper.Map<Category>(createCategoryDto);
-            if (!_categoryRepository.CreateCategory(category))  
+            if (!_categoryRepository.CreateCategory(category))
             {
                 ModelState.AddModelError("CustomError", $"Algo salio mal al guardar el registro {category.Name}");
                 return StatusCode(500, ModelState);
             }
-            return CreatedAtRoute("GetCategory", new { id = category.Id}, category);
+            return CreatedAtRoute("GetCategory", new { id = category.Id }, category);
         }
 
         // Update category
-        [HttpPatch("{id:int}", Name ="UpdateCategory")]
+        [HttpPatch("{id:int}", Name = "UpdateCategory")]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -104,7 +108,7 @@ namespace Ecommerce.Controllers
             }
             var category = _mapper.Map<Category>(updateCategoryDto);
             category.Id = id;
-            if (!_categoryRepository.UpdateCategory(category))  
+            if (!_categoryRepository.UpdateCategory(category))
             {
                 ModelState.AddModelError("CustomError", $"Algo salio mal al actualizar el registro {category.Name}");
                 return StatusCode(500, ModelState);
@@ -113,13 +117,13 @@ namespace Ecommerce.Controllers
         }
 
         // Delete category
-        [HttpDelete("{id:int}", Name ="DeleteCategory")]
+        [HttpDelete("{id:int}", Name = "DeleteCategory")]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public IActionResult DeleteCategory(int id )
+        public IActionResult DeleteCategory(int id)
         {
             if (!_categoryRepository.CategoryExists(id))
             {
@@ -130,13 +134,13 @@ namespace Ecommerce.Controllers
             {
                 return NotFound($"La categoria con el id {id} no existe.");
             }
-            if (!_categoryRepository.DeleteCategory(category))  
+            if (!_categoryRepository.DeleteCategory(category))
             {
                 ModelState.AddModelError("CustomError", $"Algo salio mal al eliminar el registro {category.Name}");
                 return StatusCode(500, ModelState);
             }
             return NoContent();
         }
-        
+
     }
 }

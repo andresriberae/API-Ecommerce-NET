@@ -1,4 +1,5 @@
 using System;
+using Ecommerce.Constants;
 
 namespace Ecommerce.Models.Dtos;
 
@@ -10,6 +11,8 @@ public class OrderDto
     public decimal Total { get; set; }
 
     public DateTime OrderDate { get; set; }
+
+    public OrderStatus Status { get; set; }
 
     public List<OrderDetailDto> Details { get; set; } = new();
 }

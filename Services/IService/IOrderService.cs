@@ -10,5 +10,6 @@ public interface IOrderService
     Task<OrderDto?> GetOrderAsync(int orderId);
     Task<ICollection<OrderDto>> GetOrdersByUserAsync(string userId);
     Task<bool> CancelOrderAsync(int orderId);
+    Task<bool> PayOrderAsync(int orderId);
 
 }

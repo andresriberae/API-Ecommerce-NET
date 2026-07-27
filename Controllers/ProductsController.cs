@@ -3,11 +3,13 @@ using Ecommerce.Models;
 using Ecommerce.Models.Dtos;
 using Ecommerce.Models.Dtos.Responses;
 using Ecommerce.Repository.IRepository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ApiEcommerce.Controllers
 {
+    [Authorize(Roles = "ADMIN")]
     [Route("api/[controller]")]
     [ApiController]
     public class ProductsController : ControllerBase
@@ -23,6 +25,7 @@ namespace ApiEcommerce.Controllers
         }
 
         // Obtain the products
+        [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -32,21 +35,10 @@ namespace ApiEcommerce.Controllers
             var productsDto = _mapper.Map<List<ProductDto>>(products);
             return Ok(productsDto);
         }
-        
-        
-
-        [HttpGet("low-stock")]
-        [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        public IActionResult GetProductsLowStock()
-        {
-            var products = _productRepository.GetProductsWithLowStock();
-            var productsDto = _mapper.Map<List<ProductDto>>(products);
-            return Ok(productsDto);
-        }
 
         // Obtains a Product
-        [HttpGet("{productId:int}", Name ="GetProduct")]
+        [AllowAnonymous]
+        [HttpGet("{productId:int}", Name = "GetProduct")]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -62,20 +54,33 @@ namespace ApiEcommerce.Controllers
             return Ok(productDto);
         }
 
-         // Obtains a Product
-        [HttpGet("Paged", Name ="GetProductInPage")]
+
+        [HttpGet("low-stock")]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public IActionResult GetProductsLowStock()
+        {
+            var products = _productRepository.GetProductsWithLowStock();
+            var productsDto = _mapper.Map<List<ProductDto>>(products);
+            return Ok(productsDto);
+        }
+
+
+        // Obtains a Product
+        [AllowAnonymous]
+        [HttpGet("Paged", Name = "GetProductInPage")]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public IActionResult GetProductInPage([FromQuery] int pageNumber=1, [FromQuery] int pageSize=5)
+        public IActionResult GetProductInPage([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 5)
         {
-           if(pageNumber < 1 || pageSize < 1)
+            if (pageNumber < 1 || pageSize < 1)
             {
                 return BadRequest("Los parametros de paginacion no son validos");
             }
             var totalProducts = _productRepository.GetTotalProducts();
-            var totalPages = (int)Math.Ceiling((double)totalProducts/pageSize);
+            var totalPages = (int)Math.Ceiling((double)totalProducts / pageSize);
             if (pageNumber > totalPages)
             {
                 return NotFound("No hay mas paginas disponibles");
@@ -118,7 +123,7 @@ namespace ApiEcommerce.Controllers
             }
             var product = _mapper.Map<Product>(createProductDto);
             // Agregando imagen
-            if(createProductDto.Image != null)
+            if (createProductDto.Image != null)
             {
                 UploadProductImage(createProductDto, product);
             }
@@ -126,18 +131,19 @@ namespace ApiEcommerce.Controllers
             {
                 product.ImgUrl = "https://placehold.co/300x300";
             }
-            if (!_productRepository.CreateProduct(product))  
+            if (!_productRepository.CreateProduct(product))
             {
                 ModelState.AddModelError("CustomError", $"Algo salio mal al guardar el registro {product.Name}");
                 return StatusCode(500, ModelState);
             }
             var createdProduct = _productRepository.GetProduct(product.ProductId);
             var productoDto = _mapper.Map<ProductDto>(createdProduct);
-            return CreatedAtRoute("GetProduct", new { productId = product.ProductId}, productoDto);
+            return CreatedAtRoute("GetProduct", new { productId = product.ProductId }, productoDto);
         }
 
         // Get products by category
-        [HttpGet("searchProductByCategory/{categoryId:int}", Name ="GetProductsForCategory")]
+        [AllowAnonymous]
+        [HttpGet("searchProductByCategory/{categoryId:int}", Name = "GetProductsForCategory")]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -145,7 +151,7 @@ namespace ApiEcommerce.Controllers
         public IActionResult GetProductsForCategory(int categoryId)
         {
             var products = _productRepository.GetProductsForCategory(categoryId);
-            if (products.Count == 0 )
+            if (products.Count == 0)
             {
                 return NotFound($"Los productos con la categoria {categoryId} no existe.");
             }
@@ -154,7 +160,8 @@ namespace ApiEcommerce.Controllers
         }
 
         // obtain products by a term in the name or description
-        [HttpGet("searchProductByNameDescription/{searchTerm}", Name ="SearchProducts")]
+        [AllowAnonymous]
+        [HttpGet("searchProductByNameDescription/{searchTerm}", Name = "SearchProducts")]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -162,40 +169,13 @@ namespace ApiEcommerce.Controllers
         public IActionResult SearchProducts(string searchTerm)
         {
             var products = _productRepository.SearchProducts(searchTerm);
-            if (products.Count == 0 )
+            if (products.Count == 0)
             {
                 return NotFound($"Los productos con el nombre o descripcion '{searchTerm}' no existe.");
             }
             var productDto = _mapper.Map<List<ProductDto>>(products);
             return Ok(productDto);
         }
-        
-        // make a purchase of a product
-        // [HttpPatch("buyProduct/{name}/{quantity:int}", Name ="BuyProduct")]
-        // [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        // [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        // [ProducesResponseType(StatusCodes.Status404NotFound)]
-        // [ProducesResponseType(StatusCodes.Status200OK)]
-        // public IActionResult BuyProduct(string name, int quantity)
-        // {
-        //     if (string.IsNullOrWhiteSpace(name) || quantity <= 0)
-        //     {
-        //         return BadRequest("El nombre del producto o la cantidad no son validas");
-        //     }
-        //     var foundProduct = _productRepository.ProductExists(name);
-        //     if (!foundProduct)
-        //     {
-        //         return BadRequest($"El nombre del producto con el nombre '{name}' no existe");
-        //     }
-        //     if (!_productRepository.BuyProduct(name, quantity))
-        //     {
-        //         ModelState.AddModelError("CustomError", $"No se pudo comprar el producto '{name}' o la cantidad solicitada es mayor al stock disponible");
-        //         return BadRequest(ModelState);
-        //     }
-        //     // Se compro 1 unidades del producto '{name}'
-        //     var units = quantity == 1 ? "unidad": "unidades";
-        //     return Ok($"Se compro {quantity} {units} del producto '{name}'");            
-        // }
 
         // Update a product
         [HttpPut("{productId:int}", Name = "UpdateProduct")]
@@ -229,7 +209,7 @@ namespace ApiEcommerce.Controllers
             {
                 product.ImgUrl = "https://placehold.co/300x300";
             }
-            if (!_productRepository.UpdateProduct(product))  
+            if (!_productRepository.UpdateProduct(product))
             {
                 ModelState.AddModelError("CustomError", $"Algo salio mal al actualizar el registro {product.Name}");
                 return StatusCode(500, ModelState);
@@ -259,14 +239,14 @@ namespace ApiEcommerce.Controllers
         }
 
         // Remove a product
-        [HttpDelete("{productId:int}", Name ="DeleteProduct")]
+        [HttpDelete("{productId:int}", Name = "DeleteProduct")]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         public IActionResult DeleteProduct(int productId)
         {
-            if(productId == 0)
+            if (productId == 0)
             {
                 return BadRequest(ModelState);
             }
@@ -275,7 +255,7 @@ namespace ApiEcommerce.Controllers
             {
                 return NotFound($"El producto con el id {productId} no existe.");
             }
-            if (!_productRepository.DeleteProduct(product))  
+            if (!_productRepository.DeleteProduct(product))
             {
                 ModelState.AddModelError("CustomError", $"Algo salio mal al eliminar el registro {product.Name}");
                 return StatusCode(500, ModelState);

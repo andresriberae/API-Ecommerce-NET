@@ -1,5 +1,7 @@
 using System;
+using System.Security.Claims;
 using AutoMapper;
+using Ecommerce.Constants;
 using Ecommerce.Models;
 using Ecommerce.Models.Dtos;
 using Ecommerce.Repository.IRepository;
@@ -14,16 +16,20 @@ public class OrderService : IOrderService
     private readonly IProductRepository _productRepository;
     private readonly IMapper _mapper;
 
+    private readonly IHttpContextAccessor _httpContextAccessor;
+
     public OrderService(
         ApplicationDbContext db,
         IOrderRepository orderRepository,
         IProductRepository productRepository,
-        IMapper mapper)
+        IMapper mapper,
+        IHttpContextAccessor httpContextAccessor)
     {
         _db = db;
         _orderRepository = orderRepository;
         _productRepository = productRepository;
         _mapper = mapper;
+        _httpContextAccessor = httpContextAccessor;
     }
 
 
@@ -32,9 +38,16 @@ public class OrderService : IOrderService
         await using var transaction = await _db.Database.BeginTransactionAsync();
         try
         {
+            var userId = _httpContextAccessor.HttpContext?
+                .User
+                .FindFirst(ClaimTypes.NameIdentifier)?
+                .Value;
+
+            if (string.IsNullOrEmpty(userId))
+                throw new UnauthorizedAccessException();
             var order = new Order
             {
-                UserId = "USER_ID", // Más adelante lo obtendremos del JWT
+                UserId = userId, // Más adelante lo obtendremos del JWT
                 OrderDate = DateTime.UtcNow,
                 Total = 0,
                 Details = new List<OrderDetail>()
@@ -107,7 +120,8 @@ public class OrderService : IOrderService
             var order = _orderRepository.GetOrder(orderId);
             if (order == null)
                 return false;
-            // devolver stock
+            if (order.Status != OrderStatus.Pending)
+                return false;
             foreach (var detail in order.Details)
             {
                 var product = _productRepository.GetProduct(detail.ProductId);
@@ -117,8 +131,9 @@ public class OrderService : IOrderService
                     _productRepository.UpdateProductForService(product);
                 }
             }
-            // eliminar orden
-            _orderRepository.DeleteOrder(order);
+
+            order.Status = OrderStatus.Cancelled;
+            _orderRepository.UpdateOrder(order);
             await _db.SaveChangesAsync();
             await transaction.CommitAsync();
             return true;
@@ -128,5 +143,18 @@ public class OrderService : IOrderService
             await transaction.RollbackAsync();
             throw;
         }
+    }
+
+    public async Task<bool> PayOrderAsync(int orderId)
+    {
+        var order = _orderRepository.GetOrder(orderId);
+        if (order == null)
+            return false;
+        if (order.Status != OrderStatus.Pending)
+            return false;
+        order.Status = OrderStatus.Paid;
+        _orderRepository.UpdateOrder(order);
+        await _db.SaveChangesAsync();
+        return true;
     }
 }
