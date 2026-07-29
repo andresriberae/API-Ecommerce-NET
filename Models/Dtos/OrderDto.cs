@@ -8,6 +8,8 @@ public class OrderDto
 
     public int OrderId { get; set; }
 
+    public string UserId { get; set; }
+
     public decimal Total { get; set; }
 
     public DateTime OrderDate { get; set; }

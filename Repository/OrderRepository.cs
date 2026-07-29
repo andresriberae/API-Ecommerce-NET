@@ -11,65 +11,72 @@ public class OrderRepository : IOrderRepository
 
     public OrderRepository(ApplicationDbContext dbContext)
     {
-        _db = dbContext;
+        _db = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
     }
 
-    public ICollection<Order> GetOrders()
+    public async Task<ICollection<Order>> GetOrdersAsync()
     {
-        return _db.Orders
+        return await _db.Orders
+            .AsNoTracking() // Optimizacion: no rastrea entidades en memoria para lecturas
             .Include(o => o.Details)
             .ThenInclude(d => d.Product)
             .OrderByDescending(o => o.OrderDate)
-            .ToList();
+            .ToListAsync();
     }
 
-    public Order? GetOrder(int orderId)
+    public async Task<Order?> GetOrderAsync(int orderId)
     {
         if (orderId <= 0)
         {
             return null;
         }
-        return _db.Orders
+        return await _db.Orders
+            .AsNoTracking()
             .Include(o => o.Details)
-            .ThenInclude(d => d.Product)
-            .FirstOrDefault(o => o.OrderId == orderId);
+                .ThenInclude(d => d.Product)
+            .FirstOrDefaultAsync(o => o.OrderId == orderId);
     }
 
-    public ICollection<Order> GetOrderByUser(string userId)
+    public async Task<ICollection<Order>> GetOrderByUserAsync(string userId)
     {
-         return _db.Orders
-            .Include(o => o.Details)
-            .ThenInclude(d => d.Product)
-            .Where(o => o.UserId == userId)
-            .OrderByDescending(o => o.OrderDate)
-            .ToList();
+        return await _db.Orders
+           .AsNoTracking()
+           .Include(o => o.Details)
+               .ThenInclude(d => d.Product)
+           .Where(o => o.UserId == userId)
+           .OrderByDescending(o => o.OrderDate)
+           .ToListAsync();
     }
 
-    public bool OrderExists(int orderId)
+    public async Task<bool> OrderExistsAsync(int orderId)
     {
-        return _db.Orders.Any(o => o.OrderId == orderId);
+        if (orderId <= 0) return false;
+        return await _db.Orders.AnyAsync(o => o.OrderId == orderId);
     }
 
-    public bool CreateOrder(Order order)
+    public async Task<bool> CreateOrderAsync(Order order)
     {
-        _db.Orders.Add(order);
+        if (order == null) return false;
+        await _db.Orders.AddAsync(order);
         return true;
     }
 
     public bool UpdateOrder(Order order)
     {
+        if(order == null) return false;
         _db.Orders.Update(order);
         return true;
     }
 
     public bool DeleteOrder(Order order)
     {
+        if(order == null) return false;
         _db.Orders.Remove(order);
-        return Save();
+        return true;
     }
 
-    public bool Save()
+    public async Task<bool> SaveAsync()
     {
-        return _db.SaveChanges() >= 0;
+        return await _db.SaveChangesAsync() > 0;
     }
 }

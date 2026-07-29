@@ -5,13 +5,14 @@ namespace Ecommerce.Repository.IRepository;
 
 public interface IOrderRepository
 {
-    ICollection<Order> GetOrders();
-    Order? GetOrder(int orderId);
-    ICollection<Order> GetOrderByUser(string userId);
-    bool OrderExists(int orderId);
-    bool CreateOrder(Order order);
+    Task<ICollection<Order>> GetOrdersAsync();
+    Task<Order?> GetOrderAsync(int orderId);
+    Task<ICollection<Order>> GetOrderByUserAsync(string userId);
+    Task<bool> OrderExistsAsync(int orderId);
+
+    Task<bool> CreateOrderAsync(Order order);
     bool UpdateOrder(Order order);
     bool DeleteOrder(Order order);
-    bool Save();
+    Task<bool> SaveAsync();
 
 }

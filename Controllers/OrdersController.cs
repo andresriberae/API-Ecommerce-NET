@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Ecommerce.Models.Dtos;
 using Ecommerce.Services.IService;
 using Microsoft.AspNetCore.Authorization;
@@ -43,13 +44,19 @@ namespace Ecommerce.Controllers
 
         // Obtain one order
         // GET /api/orders/{id}
-        [Authorize(Roles = "ADMIN")]
+        [Authorize]
         [HttpGet("{orderId:int}")]
         public async Task<IActionResult> GetOrder(int orderId)
         {
+
             var order = await _orderService.GetOrderAsync(orderId);
             if (order == null)
                 return NotFound();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            // Si no es administrador y la orden no le pertenece
+            if (!User.IsInRole("ADMIN") && order.UserId != userId)
+                return Forbid();
             return Ok(order);
         }
 

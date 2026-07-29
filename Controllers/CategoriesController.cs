@@ -46,7 +46,7 @@ namespace Ecommerce.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public IActionResult GetCategory(int id)
         {
-            System.Console.WriteLine($"Categoría con el ID: {id} a las {DateTime.Now}");
+            System.Console.WriteLine($"Categoría con el ID: {id} a las {DateTime.UtcNow}");
             var category = _categoryRepository.GetCategory(id);
             System.Console.WriteLine($"Respuesta con el ID: {id}");
             if (category == null)

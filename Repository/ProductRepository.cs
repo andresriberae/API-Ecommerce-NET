@@ -20,8 +20,8 @@ public class ProductRepository : IProductRepository
         {
             return false;
         }
-        product.CreationDate = DateTime.Now;
-        product.UpdateDate = DateTime.Now;
+        product.CreationDate = DateTime.UtcNow;
+        product.UpdateDate = DateTime.UtcNow;
         _db.Products.Add(product);
         return Save();
     }
@@ -120,7 +120,7 @@ public class ProductRepository : IProductRepository
         {
             return false;
         }
-        product.UpdateDate = DateTime.Now;
+        product.UpdateDate = DateTime.UtcNow;
         _db.Products.Update(product);
         return Save();
         // return true;
@@ -132,7 +132,7 @@ public class ProductRepository : IProductRepository
         {
             return false;
         }
-        product.UpdateDate = DateTime.Now;
+        product.UpdateDate = DateTime.UtcNow;
         _db.Products.Update(product);
         return true;
     }

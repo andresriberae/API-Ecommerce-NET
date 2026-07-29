@@ -22,7 +22,7 @@ public class CategoryRepository : ICategoryRepository
 
     public bool CreateCategory(Category category)
     {
-        category.CreationDate = DateTime.Now;
+        category.CreationDate = DateTime.UtcNow;
         _db.Categories.Add(category);
         return Save();
     }
@@ -45,12 +45,12 @@ public class CategoryRepository : ICategoryRepository
 
     public bool Save()
     {
-        return _db.SaveChanges() >= 0 ? true : false;
+        return _db.SaveChanges() > 0 ? true : false;
     }
 
     public bool UpdateCategory(Category category)
     {
-        category.CreationDate = DateTime.Now;
+        category.CreationDate = DateTime.UtcNow;
         _db.Categories.Update(category);
         return Save();
     }

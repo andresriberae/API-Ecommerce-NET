@@ -6,8 +6,8 @@ public class Category
     public int Id { get; set; }
 
     [Required(ErrorMessage = "El Nombre de la categoria es obligatorio")]
+    [StringLength(100)]
     public string Name { get; set; } = string.Empty;
 
-    [Required]
-    public DateTime CreationDate { get; set; }
+    public DateTime CreationDate { get; set; } = DateTime.UtcNow;
 }

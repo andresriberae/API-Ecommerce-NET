@@ -32,6 +32,7 @@ namespace Ecommerce.Models
         public string? ImgUrlLocal { get; set; }
 
         [Required]
+        [StringLength(50)]
         public string SKU { get; set; } = string.Empty;
 
         public string Brand { get; set; } = string.Empty;
@@ -44,12 +45,13 @@ namespace Ecommerce.Models
 
         public bool IsActive { get; set; } = true;
 
-        public DateTime CreationDate { get; set; } = DateTime.Now;
+        public DateTime CreationDate { get; set; } = DateTime.UtcNow;
         public DateTime? UpdateDate { get; set; } = null;
 
         // Relación con el modelo Category
         public int CategoryId { get; set; }
-        [ForeignKey("CategoryId")]
+        
+        [ForeignKey(nameof(CategoryId))]
         public required Category Category { get; set; }
     }
 
